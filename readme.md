@@ -151,7 +151,7 @@ magLogoInImage añade automáticamente un logo a tus imágenes, permitiéndote p
 
 magTransformarImagenes convierte imágenes al formato JPG con dimensiones específicas, optimizando tus archivos para web o presentaciones sin perder calidad.
 
-*Dependencias*: convert, zenity
+*Dependencias*: convert, zenity, xclip
 
 -----
 

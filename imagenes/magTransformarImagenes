@@ -6,7 +6,7 @@
 ##
 ## @todo Las imágenes transformadas se guardan en el mismo directorio que las originales, estaría bien poder elegir un directorio diferente"
 ##
-## Dependencias: convert, zenity
+## Dependencias: convert, zenity, xclip
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }
@@ -71,48 +71,77 @@ fi
 
 if [ "$usar_zenity" = 1 ] ; then
    SALIDA=$(zenity --list --title "Convirtiendo imágenes" --text "Encoje una opción" --column "Opciones" 'No modificar tamaño' 'Modificar por altura' 'Modificar por Anchura')
+   estado=$?
+   [ "$estado" -ne 0 ] && exit 0
    echo $SALIDA
-   if [ "$SALIDA" == "Modificar por Anchura" ] || [ "$SALIDA" == "Modificar por Anchura|Modificar por Anchura" ] ; then
-      anchura=$(zenity  --title "Anchura" --entry --text "Anchura en pixeles")
-      [[ "$anchura" != "" ]] && modificar_anchura=1
-   elif [ "$SALIDA" = "Modificar por altura" ] || [ "$SALIDA" == "Modificar por altura|Modificar por altura" ] ; then
-      altura=$(zenity  --title "Altura" --entry --text "Altura en pixeles")
-      [[ "$altura" != "" ]] && modificar_altura=1
-   else
-       exit
-   fi
+   case "$SALIDA" in
+      *"Modificar por Anchura"*)
+         anchura=$(zenity  --title "Anchura" --entry --text "Anchura en pixeles")
+         [[ "$anchura" != "" ]] && modificar_anchura=1
+         ;;
+      *"Modificar por altura"*)
+         altura=$(zenity  --title "Altura" --entry --text "Altura en pixeles")
+         [[ "$altura" != "" ]] && modificar_altura=1
+         ;;
+      *"No modificar tamaño"*)
+         ;;
+      *)
+         exit 0
+         ;;
+   esac
 fi
 
 # convertir imágenes a formato jpg
 
+salidas=()
+
 DIFS="$IFS"
 IFS=$'\n'
 for f in $@ ; do
-	echo -e "\nConvirtiendo: " "$1"
+	echo -e "\nConvirtiendo: " "$f"
    # Eliminamos extensión
 	extension=$(echo $f | awk -v FS='.' '{print $(NF)}')
 	echo $extension
 	cmd="awk -v FS='.${extension}' '{print \$1}'"
 	f2="$(echo $f | eval $cmd)"
 
-	echo -e "a $f2-peque.jpg"
    if [ $modificar_anchura = 1 ] ; then
+     salida="${f2}${sufijo}_an${anchura}.jpg"
      echo Modificar por anchura: $anchura
      cmd='convert -quality $quality -geometry ${anchura} "$f" "${f2}${sufijo}_an${anchura}.jpg"'
    elif [ $modificar_altura = 1 ] ; then
+     salida="${f2}${sufijo}_al${altura}.jpg"
      echo Modificar por altura: $altura
       cmd='convert -quality $quality -geometry x${altura} "$f" "${f2}${sufijo}_al${altura}.jpg"'
    else
+     salida="${f2}${sufijo}-convert.jpg"
      echo Solo convertimos a jpg
       cmd='convert "$f" "${f2}${sufijo}-convert.jpg"'
    fi
 
-   if [ "$usar_zenity" = 0 ] ; then
-      eval $cmd
-   else
-      eval $cmd | zenity --progress --auto-close
+   echo -e "a $salida"
+   if eval $cmd ; then
+      salidas+=("$salida")
    fi
 	shift 1
 done
 IFS="$DIFS"
+
+## Copiamos al portapapeles la ruta de la imagen transformada o, si hay
+## varias, el directorio donde se encuentran.
+
+ruta_portapapeles=""
+if [ ${#salidas[@]} -eq 1 ] ; then
+   ruta_portapapeles="$(realpath "${salidas[0]}")"
+elif [ ${#salidas[@]} -gt 1 ] ; then
+   ruta_portapapeles="$(realpath "$(dirname "${salidas[0]}")")"
+fi
+
+if [ -n "$ruta_portapapeles" ] && command -v xclip >/dev/null 2>&1 ; then
+   printf '%s' "$ruta_portapapeles" | xclip -selection clipboard
+fi
+
+if [ "$usar_zenity" = 1 ] ; then
+   zenity --info --text="Conversión terminada"
+fi
 
