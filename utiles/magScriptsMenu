@@ -22,11 +22,13 @@
 ##
 ## @file magScriptsMenu
 ## @brief Menú lanzador de todos los scripts del proyecto magscripts
+##
+## Dependencias: fzf, rofi, zenity, terminator
 
 ## Directorio raíz del proyecto magscripts, resuelto desde la propia ubicación
 ## del script para funcionar también lanzado por un atajo de teclado.
 
-MAGSCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MAGSCRIPTS_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 
 ## Insertamos en PATH todos los subdirectorios de scripts, igual que en
 ## .bashrc_edumag, para que el menú y los scripts que lancemos encuentren

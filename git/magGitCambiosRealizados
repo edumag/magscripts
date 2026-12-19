@@ -3,6 +3,8 @@
 ## magGitCambiosRealizados lista todos los commits realizados en un repositorio
 ## Git, proporcionando un historial completo de los cambios para seguimiento y
 ## auditoría.
+##
+## Dependencias: git
 
 help() { doxygen2help "$0" ; }
 

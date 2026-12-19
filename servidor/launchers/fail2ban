@@ -2,6 +2,8 @@
 
 ## fail2ban reporta el estado del servicio fail2ban, incluyendo IPs bloqueadas
 ## por intentos de intrusión, para mantener la seguridad del servidor.
+##
+## Dependencias: fail2ban-client, zgrep, awk, sort, uniq, tee, whois
 
 help() {
     echo

@@ -2,6 +2,8 @@
 
 ## magLiberarMemoria optimiza el uso de memoria del sistema, liberando caché y
 ## buffers para mejorar el rendimiento cuando es necesario.
+##
+## Dependencias: sudo, sync, sysctl
 
 help() { doxygen2help "$0" ; }
 

@@ -2,6 +2,8 @@
 
 ## magDockerCleanAll detiene todos los contenedores Docker, elimina imágenes no
 ## utilizadas y limpia el sistema para liberar espacio y recursos.
+##
+## Dependencias: docker
 
 docker stop $(docker ps -a -q)
 

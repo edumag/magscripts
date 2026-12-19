@@ -1,5 +1,10 @@
 #!/bin/bash
 
+## magTranslate traduce texto utilizando la API de Google Translate,
+## convirtiendo texto entre idiomas.
+##
+## Dependencias: curl
+
 sl=en
 tl=es
 

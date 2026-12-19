@@ -2,6 +2,8 @@
 
 ## logcheck analiza los logs del sistema en busca de eventos inusuales,
 ## enviando reportes por email para alertas de seguridad.
+##
+## Dependencias: sudo, logcheck
 
 help() {
     echo

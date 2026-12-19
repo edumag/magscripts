@@ -2,6 +2,8 @@
 
 ## system.sh muestra información detallada sobre el estado del sistema,
 ## incluyendo procesos en ejecución y uso de memoria.
+##
+## Dependencias: ps, free
 
 help() {
     echo

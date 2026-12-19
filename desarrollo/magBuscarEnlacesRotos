@@ -5,6 +5,8 @@
 ## usabilidad de tu página web.
 ##
 ## Uso: magBuscarEnlacesRotos [url] [report file]
+##
+## Dependencias: wget, xdg-open
 
 help() { doxygen2help "$0" ; }
 

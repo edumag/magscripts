@@ -5,6 +5,8 @@
 ## rendimiento.
 ##
 ## @todo Sustituir chkrootkit por rkhunter.
+##
+## Dependencias: ninguna
 
 help() { doxygen2help "$0"; }
 
@@ -17,7 +19,7 @@ echo
 echo "# Report system"
 echo
 
-cd "$(dirname $0)"
+cd "$(dirname "$(readlink -f "$0")")"
 
 for x in ./launchers/*; do
   if [ "$x" != "./launchers/whois_list" ]; then

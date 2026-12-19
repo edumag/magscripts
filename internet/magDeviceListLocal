@@ -1,4 +1,9 @@
-#/bin/bash
+#!/bin/bash
+
+## magDeviceListLocal lista los dispositivos conectados en la red local
+## utilizando nmap para escanear la red.
+##
+## Dependencias: nmap, hostname, cut, sudo
 
 localip="$(hostname -I | cut -d" " -f1)"
 baseNet=$(echo $localip | cut -d"." -f1-3)

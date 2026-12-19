@@ -1,3 +1,8 @@
 #!/bin/bash
 
+## magPriorizarProceso asigna prioridad de tiempo real (FIFO 99) a los procesos
+## que coinciden con el patrón indicado.
+##
+## Dependencias: pgrep, chrt, sudo
+
 for x in `pgrep -f $1` ; do echo "- $1 $x" ; sudo chrt -f -p 99 $x ; done

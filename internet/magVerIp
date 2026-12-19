@@ -2,6 +2,8 @@
 
 ## magVerIp muestra tu dirección IP actual de manera rápida, útil para
 ## configuraciones de red o conexiones remotas.
+##
+## Dependencias: curl
 
 help() { doxygen2help "$0" ; }
 

@@ -3,6 +3,8 @@
 ## magUrlEncode codifica URLs, convirtiendo caracteres especiales en su
 ## representación segura para web, asegurando que tus enlaces funcionen
 ## correctamente en navegadores y servidores.
+##
+## Dependencias: ninguna
 LANG=C
 
 urlencode() {

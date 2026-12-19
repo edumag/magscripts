@@ -91,12 +91,14 @@
 ##   RETENTION_DAILY=7                   # Copias diarias a mantener
 ##   RETENTION_WEEKLY=4                  # Copias semanales a mantener
 ##   RETENTION_MONTHLY=12                # Copias mensuales a mantener
+##
+## Dependencias: tar, bzip2, mysqldump, docker, nice, sudo, date, hostname
 
 ## @var magBackup_dir
 ## Directorio donde guardar las copias realizadas
 magBackup_dir="$HOME/backups/"
 
-help() { $(dirname "$BASH_SOURCE")/../lib/doxygen2help "$0" ; }
+help() { $(dirname "$(readlink -f "$BASH_SOURCE")")/../lib/doxygen2help "$0" ; }
 
 # variables internas
 
@@ -126,7 +128,7 @@ MES=$(date +%B)
 DIA=$(date +%A)
 DATE=$(date +%Y-%m-%d)
 
-source "$(dirname "$BASH_SOURCE")/../lib/configuracion"
+source "$(dirname "$(readlink -f "$BASH_SOURCE")")/../lib/configuracion"
 
 ## Recoger configuración de magBackup
 [[ -e $fichero_configuracion_magbackup ]] && source "$fichero_configuracion_magbackup"
@@ -609,7 +611,7 @@ function rotacion_todos_backups() {
 }
 
 function config() {
-  configuracion_editar magBackup_ "$BASH_SOURCE"
+  configuracion_editar magBackup_ "$(readlink -f "$BASH_SOURCE")"
   configuracion_guardar "magBackup_" "$fichero_configuracion_magbackup"
 
 }

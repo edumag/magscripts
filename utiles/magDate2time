@@ -2,6 +2,8 @@
 
 ## magDate2time convierte fechas en formato humano a timestamps Unix, útil para
 ## scripting y manipulación de fechas en programas.
+##
+## Dependencias: date
 
 help() { doxygen2help "$0" ; }
 

@@ -6,7 +6,7 @@
 ##
 ## @todo Las imágenes transformadas se guardan en el mismo directorio que las originales, estaría bien poder elegir un directorio diferente"
 ##
-## dependencias: convert zenity
+## Dependencias: convert, zenity
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }

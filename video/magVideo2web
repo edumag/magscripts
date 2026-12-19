@@ -2,6 +2,8 @@
 
 ## magVideo2web convierte vídeos a formatos optimizados para web, reduciendo el
 ## tamaño y mejorando la compatibilidad para streaming online.
+##
+## Dependencias: mencoder, ffmpeg
 
 help() { doxygen2help "$0" ; }
 

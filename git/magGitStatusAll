@@ -4,6 +4,8 @@
 ## alertándote sobre cambios sin commitear o repositorios que necesitan atención.
 ##
 ## Útil para verificar si tenemos algún cambio sin commitear en alguno de nuestros proyectos.
+##
+## Dependencias: git
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }

@@ -22,6 +22,8 @@
 ## --logs | -l              Logs, ejemplo: /var/log/nginx/*.
 ## --config | -c            Configuración de valores por defecto.
 ## </pre>
+##
+## Dependencias: ssh, scp, docker, xdg-open
 
 help() { doxygen2help "$0"; }
 if [ "$1" == "-h" ] || [ "$1" == "--help" ] ; then help ; exit ; fi
@@ -29,11 +31,11 @@ if [ "$1" == "-h" ] || [ "$1" == "--help" ] ; then help ; exit ; fi
 config_file="$HOME/.config/magscripts/magGoAccessInServer"
 [[ -e $config_file ]] && source "$config_file"
 
-source `dirname "$BASH_SOURCE"`/../lib/configuracion
+source "$(dirname "$(readlink -f "$BASH_SOURCE")")/../lib/configuracion"
 
 function config() {
-   configuracion_editar magGoAccessInServer_ $BASH_SOURCE
-   configuracion_guardar "magGoAccessInServer_" "$config_file" "$BASH_SOURCE"
+   configuracion_editar magGoAccessInServer_ "$(readlink -f "$BASH_SOURCE")"
+   configuracion_guardar "magGoAccessInServer_" "$config_file" "$(readlink -f "$BASH_SOURCE")"
 }
 
 ## @var magGoAccessInServer_dirTemp

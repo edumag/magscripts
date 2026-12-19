@@ -1,4 +1,9 @@
 #!/bin/bash
 
+## magHelp consulta cheatsheets desde cheat.sh para obtener ayuda rápida
+## sobre comandos y lenguajes de programación.
+##
+## Dependencias: curl
+
 curl cheat.sh/$1
 

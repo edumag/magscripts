@@ -2,6 +2,8 @@
 
 ## magMd2html convierte archivos Markdown a HTML usando plantillas
 ## personalizadas, generando páginas web atractivas desde texto plano.
+##
+## Dependencias: pandoc, xdg-open
 
 RAW=0
 OUTPUT_FILE=""
@@ -50,7 +52,7 @@ if [[ -z "$OUTPUT_FILE" ]]; then
 fi
 
 CURRENT_DIR=$(pwd)
-SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SCRIPT_DIR=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 
 function md2html() {
     [[ -d ~/tmp ]] || mkdir -p ~/tmp

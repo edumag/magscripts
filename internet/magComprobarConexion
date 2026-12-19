@@ -6,7 +6,7 @@
 ##
 ## Una vez detectada la vuelta de internet se lanzara notificación.
 ##
-## dependencias: notify-send
+## Dependencias: ping, notify-send
 
 help() { doxygen2help "$0" ; }
 

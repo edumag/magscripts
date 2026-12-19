@@ -6,6 +6,8 @@
 ## Usar: magVimRemote [archivo]
 ##
 ## En caso de no recibir el fichero a editar lo coge del porta papeles.
+##
+## Dependencias: xclip, vim
 
 
 help() { doxygen2help "$0"; }

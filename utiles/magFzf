@@ -2,5 +2,7 @@
 
 ## magFzf integra fzf con previsualización personalizada para una
 ## búsqueda interactiva mejorada de archivos.
+##
+## Dependencias: fzf, magFzfPreview
 
 fzf --preview 'magFzfPreview {}' "$@"

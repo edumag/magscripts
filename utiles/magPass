@@ -16,6 +16,8 @@
 ##
 ##
 ## @todo Encriptar el archivo para más seguridad
+##
+## Dependencias: ninguna
 
 help() { doxygen2help "$0" ; }
 

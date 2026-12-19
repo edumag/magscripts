@@ -3,6 +3,8 @@
 ## magSoftwareSearch busca software disponible en múltiples gestores de
 ## paquetes (apt, pacman, snap, flatpak), facilitando la instalación de
 ## programas.
+##
+## Dependencias: apt-get, snap, flatpak
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }

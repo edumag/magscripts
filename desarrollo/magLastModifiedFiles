@@ -13,6 +13,8 @@
 ## --help | -h              Pantalla de ayuda
 ## --time | -t 30min | 1w | 1m | 24h
 ## </pre>
+##
+## Dependencias: find, grep, sed
 
 help() { doxygen2help "$0" ; }
 

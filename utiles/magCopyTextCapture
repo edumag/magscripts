@@ -5,7 +5,7 @@
 ##
 ## Basado en https://github.com/SantosRojas/text-extractor/blob/main/gstxt
 ##
-## Dependencias: tesseract, xclip, ksnip
+## Dependencias: zenity, flameshot, tesseract, xclip
 
 function show_error_dialog {
     zenity --error --text "$1"

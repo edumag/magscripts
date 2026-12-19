@@ -5,6 +5,8 @@
 ## es copiado al portapapeles.
 ##
 ## Uso: magText2Filename "frase"
+##
+## Dependencias: xclip, sed, iconv
 
 
 if [ -z $1 ]; then

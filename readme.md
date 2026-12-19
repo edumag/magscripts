@@ -4,13 +4,31 @@ version: 1.0.1
 
 Colección de scripts de Bash para automatizar diversas tareas en sistemas Linux y ayudarnos en tareas de desarrollo de software.
 
+## Instalación
+
+El repositorio incluye un `Makefile` para instalar los scripts, sus dependencias y las entradas `.desktop` de los scripts que se pueden ejecutar sin terminal.
+
+```bash
+make help           # Lista los objetivos disponibles
+make deps-list      # Muestra las dependencias declaradas en la cabecera de cada script y su estado
+make deps-check     # Comprueba si falta alguna dependencia
+make deps-install   # Instala con apt o snap las dependencias instalables que falten
+make desktop-list   # Lista los scripts que pueden generar una entrada .desktop
+make install        # Instala los scripts (symlinks) y las entradas .desktop en ~/.local
+make uninstall      # Desinstala los symlinks y las entradas .desktop
+```
+
+Variables: `PREFIX` (por defecto `~/.local`), `DRY_RUN=1` (muestra lo que se haría sin ejecutarlo), `SCRIPT=<nombre>` (limita las dependencias a un script concreto), `SERVIDOR=1` (incluye los launchers de `servidor/launchers`, cuyas dependencias son del servidor y se ignoran por defecto) y `SUDO` (comando para elevar privilegios en `deps-install`).
+
+Las dependencias se declaran en la línea `## Dependencias:` de la cabecera de cada script; las líneas `*Dependencias*:` de este readme se mantienen sincronizadas con ellas. Las instalables se instalan con `apt-get` y las marcadas como snap (como `imgcat`) con `snap`. Las dependencias de los launchers de `servidor/launchers` se ignoran en `deps-list`/`deps-check`/`deps-install` salvo que se indique `SERVIDOR=1` (o `--servidor` / `--script <launcher>` directamente).
+
 ## backup
 
 ### magBackup
 
 magBackup facilita la creación de copias de seguridad automáticas para tus archivos, bases de datos MySQL y PostgreSQL, tanto locales como en contenedores Docker o Dokku. Organiza las copias en archivos mensuales completos y diarios incrementales para optimizar el espacio y la recuperación.
 
-*Dependencias*: tar, bzip2, mysqldump, docker, dokku, nice, sudo, date, hostname
+*Dependencias*: tar, bzip2, mysqldump, docker, nice, sudo, date, hostname
 
 -----
 
@@ -28,7 +46,7 @@ magRsync permite sincronizar directorios entre diferentes ordenadores de manera 
 
 magBuscarEnlacesRotos escanea tu sitio web para detectar enlaces rotos, generando un reporte detallado que te ayuda a mantener la integridad y usabilidad de tu página web.
 
-*Dependencias*: wget
+*Dependencias*: wget, xdg-open
 
 -----
 
@@ -258,6 +276,8 @@ whois_list obtiene información detallada sobre listas de IPs usando whois, úti
 
 magStreamList2icon genera iconos con las imágenes de los streamings de una lista, creando un directorio que lanza directamente los juegos. Si se necesitan imágenes de los juegos en internet se pueden encontrar en por ejemplo: http://www.progettosnaps.net/snaps_en.html.
 
+*Dependencias*: wget, mpv, vlc
+
 -----
 
 ## sistema
@@ -274,7 +294,7 @@ magDockerCleanAll detiene todos los contenedores Docker, elimina imágenes no ut
 
 magLiberarMemoria optimiza el uso de memoria del sistema, liberando caché y buffers para mejorar el rendimiento cuando es necesario.
 
-*Dependencias*: sync, sysctl
+*Dependencias*: sudo, sync, sysctl
 
 -----
 
@@ -282,7 +302,7 @@ magLiberarMemoria optimiza el uso de memoria del sistema, liberando caché y buf
 
 magSoftwareSearch busca software disponible en múltiples gestores de paquetes (apt, pacman, snap, flatpak), facilitando la instalación de programas.
 
-*Dependencias*: apt-get, pacman, snap, flatpak
+*Dependencias*: apt-get, snap, flatpak
 
 -----
 
@@ -290,7 +310,7 @@ magSoftwareSearch busca software disponible en múltiples gestores de paquetes (
 
 magSoftwareUpdate actualiza todos los paquetes del sistema a través de diferentes gestores y limpia las cachés y runtimes sin usar, manteniendo tu Linux al día y libre de basura acumulada.
 
-*Dependencias*: pacman, npm, flatpak, snap, apt-get
+*Dependencias*: npm, flatpak, snap, apt-get, fwupdmgr
 
 -----
 
@@ -326,7 +346,7 @@ magTranslate traduce texto utilizando la API de Google Translate, convirtiendo t
 
 magApagar verifica el estado de tus trabajos y sesiones antes de apagar el ordenador, asegurándose de que no pierdas trabajo sin guardar.
 
-*Dependencias*: ddev, magtrabajos, gitmag_status, magbackup, poweroff, ps, grep, tput
+*Dependencias*: magGitStatusAll, sudo, poweroff, ps, grep, tput
 
 -----
 
@@ -334,13 +354,15 @@ magApagar verifica el estado de tus trabajos y sesiones antes de apagar el orden
 
 magCompress comprime o descomprime carpetas en formato tar.bz2. Por defecto comprime en el directorio actual, y con `-d`/`--decompress` extrae en el directorio actual.
 
+*Dependencias*: tar, bzip2
+
 -----
 
 ### magCopyTextCapture
 
 magCopyTextCapture toma una captura de pantalla de una porción seleccionada y extrae el texto usando OCR, convirtiendo imágenes en texto editable.
 
-*Dependencias*: zenity, ksnip, tesseract, xclip
+*Dependencias*: zenity, flameshot, tesseract, xclip
 
 -----
 

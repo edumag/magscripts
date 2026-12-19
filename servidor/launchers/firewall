@@ -2,6 +2,8 @@
 
 ## firewall muestra el estado actual del firewall iptables, permitiéndote
 ## verificar las reglas de seguridad activas en el sistema.
+##
+## Dependencias: iptables
 
 help() {
     echo

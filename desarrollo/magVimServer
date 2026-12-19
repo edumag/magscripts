@@ -2,6 +2,8 @@
 
 ## magVimServer inicia Vim en modo servidor, cargando automáticamente sesiones
 ## guardadas para retomar tu trabajo exactamente donde lo dejaste.
+##
+## Dependencias: vim
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }

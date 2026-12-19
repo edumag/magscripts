@@ -2,6 +2,8 @@
 
 ## magSoftwareUpdate actualiza todos los paquetes del sistema a través de
 ## diferentes gestores, manteniendo tu Linux al día con las últimas versiones.
+##
+## Dependencias: npm, flatpak, snap, apt-get, fwupdmgr
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }

@@ -13,7 +13,7 @@
 ## --help | -h              Pantalla de ayuda
 ## </pre>
 ##
-## dependencias: composite zenity
+## Dependencias: composite, zenity
 
 ## Mostrar ayuda
 

@@ -2,6 +2,8 @@
 
 ## magTime2date transforma timestamps Unix en fechas legibles, facilitando la
 ## interpretación de tiempos en logs y bases de datos.
+##
+## Dependencias: date
 
 help() { doxygen2help "$0" ; }
 

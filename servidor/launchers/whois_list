@@ -2,6 +2,8 @@
 
 ## whois_list obtiene información detallada sobre listas de IPs usando whois,
 ## útil para investigar direcciones sospechosas.
+##
+## Dependencias: whois, grep, cut, colrm, tee
 
 help() {
     echo

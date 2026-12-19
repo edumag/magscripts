@@ -2,6 +2,8 @@
 
 ## magMd2pdf transforma documentos Markdown en PDFs de alta calidad, perfectos
 ## para compartir o imprimir documentación técnica.
+##
+## Dependencias: pandoc, xelatex, xdg-open
 
 RAW=0
 OUTPUT_FILE=""
@@ -45,7 +47,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 CURRENT_DIR=$(pwd)
-SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SCRIPT_DIR=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 MARKDOWN_DIR=$(dirname -- "$1")
 MARKDOWN_NAME=$(basename -- "$1")
 

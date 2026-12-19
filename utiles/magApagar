@@ -4,6 +4,8 @@
 ## ordenador, asegurándose de que no pierdas trabajo sin guardar.
 ##
 ## Apagar ordenador comprobando antes las cosas que nos interesa
+##
+## Dependencias: magGitStatusAll, sudo, poweroff, ps, grep, tput
 
 help() { doxygen2help "$0" ; }
 

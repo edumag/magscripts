@@ -6,12 +6,14 @@
 ##
 ## Referencia:
 ## http://www.linuxhispano.net/2013/02/19/monitorizar-servidor-web-para-ver-si-esta-caido-o-no-de-forma-automatica/
+##
+## Dependencias: curl
 
 help() { doxygen2help "$0" ; }
 
 if [ "$1" == "-h" ] || [ "$1" == "--help" ] ; then help ; exit ; fi
 
-source `dirname "$BASH_SOURCE"`/../lib/general
+source "$(dirname "$(readlink -f "$BASH_SOURCE")")/../lib/general"
 
 if [ -z "$1" ] ; then
     echo

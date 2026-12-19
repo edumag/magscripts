@@ -2,6 +2,8 @@
 
 ## docker proporciona un estado rápido de los contenedores Docker en ejecución,
 ## facilitando la gestión y monitoreo de entornos contenerizados.
+##
+## Dependencias: docker
 
 help() {
     echo

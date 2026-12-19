@@ -1,3 +1,5 @@
+#!/bin/bash
+
 ## magRsync permite sincronizar directorios entre diferentes ordenadores de
 ## manera eficiente, utilizando rsync para transferir solo los cambios y mantener
 ## tus archivos actualizados en múltiples ubicaciones.
@@ -14,6 +16,8 @@
 ## Ejemplo:
 ##
 ## magRsync lesolivex:backups /home/edumag/backups
+##
+## Dependencias: rsync
 
 help() { doxygen2help "$0" ; }
 

@@ -10,6 +10,8 @@
 ## Ejemplos:
 ##   magCompress midirectorio        -> Crea midirectorio.tar.bz2
 ##   magCompress -d midirectorio.tar.bz2  -> Extrae midirectorio/
+##
+## Dependencias: tar, bzip2
 
 help() { doxygen2help "$0" ; }
 

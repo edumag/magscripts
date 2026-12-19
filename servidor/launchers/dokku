@@ -2,6 +2,8 @@
 
 ## dokku muestra el estado de las aplicaciones desplegadas con Dokku,
 ## ofreciendo una visión general de tus despliegues en la nube.
+##
+## Dependencias: dokku
 
 help() {
     echo
