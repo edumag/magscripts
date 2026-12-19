@@ -33,9 +33,9 @@ DEPS_TOOL := $(REPO_DIR)/tools/deps.sh
 ## Scripts mag* instalables (directorio/archivo, sin librerías ni plantillas)
 SCRIPTS := $(shell find "$(REPO_DIR)" -mindepth 2 -maxdepth 2 -type f -executable -name 'mag*' -not -path '*/lib/*' -not -path '*/tests/*' -not -path '*/openspec/*' -not -path '*/templates/*' | sort)
 ## Scripts que se instalan con entrada .desktop (se ejecutan sin terminal)
-DESKTOP_SCRIPTS := magCopyTextCapture magScriptsMenu magTransformarImagenes
-## Icono de las entradas .desktop
-ICON := $(REPO_DIR)/texto/templates/edumag/magscripts-icono.png
+DESKTOP_SCRIPTS := magCopyTextCapture magScreenshotRegion magScriptsMenu magTransformarImagenes
+## Directorio de iconos de las entradas .desktop
+ICON_DIR := $(REPO_DIR)/texto/templates/edumag
 
 ##@ Ayuda
 
@@ -99,9 +99,10 @@ install-scripts: ## Instala los scripts como symlinks en $(BINDIR)
 
 install-desktop: install-scripts ## Instala las entradas .desktop en $(APPDIR) (requiere los scripts)
 	@mkdir -p "$(APPDIR)"
-	@$(call instalar_desktop,magCopyTextCapture,Captura una porción de pantalla y copia al portapapeles el texto OCR)
-	@$(call instalar_desktop,magScriptsMenu,Menú lanzador de los scripts de magscripts)
-	@$(call instalar_desktop,magTransformarImagenes,Convierte imágenes a JPG con opciones de tamaño)
+	@$(call instalar_desktop,magCopyTextCapture,Captura una porción de pantalla y copia al portapapeles el texto OCR,$(ICON_DIR)/magCopyTextCapture-icono.png)
+	@$(call instalar_desktop,magScreenshotRegion,Captura una región de pantalla y copia su ruta al portapapeles,$(ICON_DIR)/magScreenshotRegion-icono.png)
+	@$(call instalar_desktop,magScriptsMenu,Menú lanzador de los scripts de magscripts,$(ICON_DIR)/magScriptsMenu-icono.png)
+	@$(call instalar_desktop,magTransformarImagenes,Convierte imágenes a JPG con opciones de tamaño,$(ICON_DIR)/magTransformarImagenes-icono.png)
 	@update-desktop-database "$(APPDIR)" >/dev/null 2>&1 || true
 
 define instalar_desktop
@@ -109,7 +110,7 @@ define instalar_desktop
 		echo "  [dry-run] $(APPDIR)/$(1).desktop"; \
 	else \
 		printf '[Desktop Entry]\nType=Application\nVersion=1.0\nName=%s\nComment=%s\nExec=%s\nIcon=%s\nTerminal=false\nCategories=Utility;\nStartupNotify=true\nX-MagScripts=1\n' \
-			'$(1)' '$(2)' '$(BINDIR)/$(1)' '$(ICON)' > "$(APPDIR)/$(1).desktop"; \
+			'$(1)' '$(2)' '$(BINDIR)/$(1)' '$(3)' > "$(APPDIR)/$(1).desktop"; \
 		echo "  + $(1).desktop"; \
 	fi
 endef

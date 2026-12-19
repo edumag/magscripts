@@ -413,6 +413,14 @@ magPass imprime contraseñas de comandos de manera segura, gestionando credencia
 
 -----
 
+### magScreenshotRegion
+
+magScreenshotRegion toma una captura de pantalla de una región seleccionada, la guarda como PNG en ~/Imágenes y copia su ruta completa al portapapeles.
+
+*Dependencias*: flameshot, xclip, zenity, python3, notify-send, xdg-open, date
+
+-----
+
 ### magScriptsMenu
 
 magScriptsMenu presenta un menú con todos los scripts del proyecto y lanza el que selecciones. En una terminal usa fzf; fuera de ella (por ejemplo desde un atajo de teclado) abre una ventana zenity, y si zenity no está instalado o falla, rofi. El script elegido se abre en una ventana de terminal nueva.

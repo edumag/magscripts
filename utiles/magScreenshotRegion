@@ -1,0 +1,172 @@
+#!/bin/bash
+
+## magScreenshotRegion toma una captura de pantalla de una región seleccionada,
+## la guarda como PNG en ~/Imágenes y copia su ruta completa al portapapeles.
+##
+## El nombre del fichero incluye la fecha y la hora de la captura. Si ya existe
+## un fichero con ese nombre le añade un número al final.
+##
+## Uso: magScreenshotRegion
+##
+## Opciones:
+##   -h, --help  Muestra esta ayuda
+##
+## Dependencias: flameshot, xclip, zenity, python3, notify-send, xdg-open, date
+
+function show_error() {
+    if command -v zenity >/dev/null 2>&1 && { [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ] ; } ; then
+        zenity --error --text "$1"
+    else
+        echo "Error: $1" >&2
+    fi
+    exit 1
+}
+
+help() { doxygen2help "$0" ; }
+
+[[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit 0 ; }
+
+if ! command -v flameshot >/dev/null 2>&1 ; then
+    show_error "No se encontró flameshot para realizar la captura de pantalla."
+fi
+
+DESTINO="$HOME/Imágenes"
+mkdir -p "$DESTINO" || show_error "No se pudo crear el directorio $DESTINO."
+
+archivo_base="$DESTINO/captura-$(date +%Y-%m-%d_%H-%M-%S)"
+archivo="${archivo_base}.png"
+contador=1
+while [ -e "$archivo" ] ; do
+    archivo="${archivo_base}-${contador}.png"
+    contador=$((contador + 1))
+done
+
+tmp="$(mktemp "$DESTINO/.captura-XXXXXX.png")" || show_error "No se pudo crear el archivo temporal en $DESTINO."
+trap 'rm -f "$tmp"' EXIT
+
+if [ -n "$WAYLAND_DISPLAY" ] ; then
+    QT_QPA_PLATFORM=wayland flameshot gui -r > "$tmp"
+else
+    flameshot gui -r > "$tmp"
+fi
+estado=$?
+
+if [ "$estado" -ne 0 ] ; then
+    show_error "No se pudo realizar la captura de pantalla."
+fi
+
+if [ ! -s "$tmp" ] ; then
+    ## Captura cancelada por el usuario
+    exit 0
+fi
+
+mv "$tmp" "$archivo" || show_error "No se pudo guardar la captura en $archivo."
+trap - EXIT
+
+if ! printf '%s' "$archivo" | xclip -selection clipboard ; then
+    show_error "La captura se guardó en $archivo, pero no se pudo copiar la ruta al portapapeles."
+fi
+
+function notificar_captura() {
+    if command -v python3 >/dev/null 2>&1 && python3 -c 'import gi; gi.require_version("Gio", "2.0"); from gi.repository import Gio' >/dev/null 2>&1 ; then
+        ## La notificación lleva botones para abrir la imagen o su carpeta. Se
+        ## atiende en segundo plano para no bloquear la salida del script.
+        (
+            python3 - "$archivo" "$DESTINO" <<'PY'
+import subprocess
+import sys
+
+import gi
+
+gi.require_version('Gio', '2.0')
+from gi.repository import Gio, GLib
+
+archivo, destino = sys.argv[1], sys.argv[2]
+bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+loop = GLib.MainLoop()
+estado = {'id': None}
+
+
+def abrir(ruta):
+    try:
+        subprocess.Popen(
+            ['xdg-open', ruta],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except Exception:
+        pass
+
+
+def al_recibir(conn, sender, path, iface, signal, params, user_data):
+    if signal == 'ActionInvoked':
+        nid, accion = params.unpack()
+        if nid != estado['id']:
+            return
+        if accion == 'abrir-imagen':
+            abrir(archivo)
+        elif accion == 'abrir-carpeta':
+            abrir(destino)
+        loop.quit()
+    elif signal == 'NotificationClosed':
+        nid, _ = params.unpack()
+        if nid == estado['id']:
+            loop.quit()
+
+
+bus.signal_subscribe(
+    None,
+    'org.freedesktop.Notifications',
+    None,
+    '/org/freedesktop/Notifications',
+    None,
+    Gio.DBusSignalFlags.NONE,
+    al_recibir,
+    None,
+)
+
+try:
+    params = GLib.Variant('(susssasa{sv}i)', (
+        'magScreenshotRegion',
+        0,
+        '',
+        'Captura guardada',
+        'Ruta copiada al portapapeles: ' + archivo,
+        ['abrir-imagen', 'Abrir imagen', 'abrir-carpeta', 'Abrir carpeta'],
+        {'image-path': GLib.Variant('s', archivo)},
+        -1,
+    ))
+    respuesta = bus.call_sync(
+        'org.freedesktop.Notifications',
+        '/org/freedesktop/Notifications',
+        'org.freedesktop.Notifications',
+        'Notify',
+        params,
+        GLib.VariantType('(u)'),
+        Gio.DBusCallFlags.NONE,
+        -1,
+        None,
+    )
+    estado['id'] = respuesta.unpack()[0]
+except Exception:
+    sys.exit(1)
+
+loop.run()
+PY
+        ) &
+        return 0
+    fi
+
+    ## Sin PyGObject/Notify se muestra una notificación simple sin botones.
+    if command -v notify-send >/dev/null 2>&1 ; then
+        notify-send --app-name="magScreenshotRegion" --icon="$archivo" \
+            "Captura guardada" "Ruta copiada al portapapeles: $archivo" >/dev/null 2>&1 || true
+    fi
+}
+
+if [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ] || [ -n "$DBUS_SESSION_BUS_ADDRESS" ] ; then
+    notificar_captura
+fi
+
+echo "$archivo"
