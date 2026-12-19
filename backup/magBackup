@@ -1,9 +1,10 @@
 #!/bin/bash
 
-## magBackup - Sistema de copias de seguridad automáticas con backups incrementales
+## magBackup facilita la creación de copias de seguridad automáticas para tus archivos, bases de datos
+## MySQL y PostgreSQL, tanto locales como en contenedores Docker o Dokku. Organiza las copias en archivos
+## mensuales completos y diarios incrementales para optimizar el espacio y la recuperación.
 ##
-## Facilita la creación de copias de seguridad automáticas para archivos, bases de datos
-## MySQL y PostgreSQL, tanto locales como en contenedores Docker o Dokku.
+## Sistema de copias de seguridad automáticas con backups incrementales.
 ##
 ## SISTEMA DE BACKUPS:
 ## - Copias MENSUALES completas: Una copia completa por mes (nombre-mes.tar.bz2)

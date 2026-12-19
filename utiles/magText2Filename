@@ -1,7 +1,8 @@
 #!/bin/bash
-## Convertir frases en nombres de archivos
+## magText2Filename convierte frases en nombres de archivos válidos, transliterando
+## caracteres especiales a ASCII.
 ##
-## En caso de no recibir argumentos, usa el portapapeles y el reultado
+## En caso de no recibir argumentos, usa el portapapeles y el resultado
 ## es copiado al portapapeles.
 ##
 ## Uso: magText2Filename "frase"

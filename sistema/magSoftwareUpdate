@@ -1,7 +1,8 @@
 #!/bin/bash
 
 ## magSoftwareUpdate actualiza todos los paquetes del sistema a través de
-## diferentes gestores, manteniendo tu Linux al día con las últimas versiones.
+## diferentes gestores y limpia las cachés y runtimes sin usar, manteniendo
+## tu Linux al día y libre de basura acumulada.
 ##
 ## Dependencias: npm, flatpak, snap, apt-get, fwupdmgr
 

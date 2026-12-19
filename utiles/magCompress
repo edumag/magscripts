@@ -1,6 +1,8 @@
 #!/bin/bash
 ## @file magCompress
-## @brief Comprime o descomprime carpetas en formato tar.bz2
+##
+## magCompress comprime o descomprime carpetas en formato tar.bz2. Por defecto comprime
+## en el directorio actual, y con `-d`/`--decompress` extrae en el directorio actual.
 ##
 ## @param directorio Carpeta a comprimir (o archivo a descomprimir)
 ## @param -d | --decompress Descomprimir en lugar de comprimir

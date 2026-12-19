@@ -14,4 +14,8 @@ Detectar si tenemos instalado zenity y si es así utilizarlo para el menu.
 
 Hecho: cada script y launcher declara su línea `## Dependencias:` en la cabecera; `tools/deps.sh` (y `make deps-*`) lee las cabeceras en lugar de `readme.md`, cuyas líneas `*Dependencias*:` quedan sincronizadas. Las dependencias de los launchers de `servidor/launchers` se ignoran por defecto en `deps-*` (se incluyen con `SERVIDOR=1` o `--servidor`).
 
+## [ ] magTransformarImagenes
+
+En caso de ser lanzado sin argumentos pedir los ficheros a transformar mediante un diálogo gráfico (zenity) si está disponible, o mediante una entrada de texto en terminal si no.
+
 

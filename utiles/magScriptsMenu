@@ -1,7 +1,9 @@
 #!/bin/bash
 
-## magScriptsMenu presenta un menú con todos los scripts del proyecto magscripts
-## y lanza el que selecciones.
+## magScriptsMenu presenta un menú con todos los scripts del proyecto y lanza el que selecciones.
+## En una terminal usa fzf; fuera de ella (por ejemplo desde un atajo de teclado) abre una
+## ventana zenity, y si zenity no está instalado o falla, rofi. El script elegido se abre en
+## una ventana de terminal nueva.
 ##
 ## El menú se adapta al sitio desde donde lo lancemos:
 ##
@@ -21,7 +23,6 @@
 ## - --listar  Solo lista los scripts que forman parte del menú.
 ##
 ## @file magScriptsMenu
-## @brief Menú lanzador de todos los scripts del proyecto magscripts
 ##
 ## Dependencias: fzf, rofi, zenity, terminator
 

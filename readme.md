@@ -22,6 +22,7 @@ Variables: `PREFIX` (por defecto `~/.local`), `DRY_RUN=1` (muestra lo que se har
 
 Las dependencias se declaran en la línea `## Dependencias:` de la cabecera de cada script; las líneas `*Dependencias*:` de este readme se mantienen sincronizadas con ellas. Las instalables se instalan con `apt-get` y las marcadas como snap (como `imgcat`) con `snap`. Las dependencias de los launchers de `servidor/launchers` se ignoran en `deps-list`/`deps-check`/`deps-install` salvo que se indique `SERVIDOR=1` (o `--servidor` / `--script <launcher>` directamente).
 
+<!-- INICIO: sección generada por tools/descriptions.sh (no editar a mano) -->
 ## backup
 
 ### magBackup
@@ -190,17 +191,17 @@ magVerIp muestra tu dirección IP actual de manera rápida, útil para configura
 
 ## servidor
 
-### magReportServer
-
-magReportServer ejecuta una serie de scripts para generar un reporte completo del estado del servidor, incluyendo seguridad, servicios y rendimiento.
-
------
-
 ### magGoAccessInServer
 
 magGoAccessInServer automatiza la generación y visualización de informes de análisis de logs de acceso web usando GoAccess, facilitando el monitoreo del tráfico del servidor.
 
 *Dependencias*: ssh, scp, docker, xdg-open
+
+-----
+
+### magReportServer
+
+magReportServer ejecuta una serie de scripts para generar un reporte completo del estado del servidor, incluyendo seguridad, servicios y rendimiento.
 
 -----
 
@@ -270,16 +271,6 @@ whois_list obtiene información detallada sobre listas de IPs usando whois, úti
 
 -----
 
-## streaming
-
-### magStreamList2icon
-
-magStreamList2icon genera iconos con las imágenes de los streamings de una lista, creando un directorio que lanza directamente los juegos. Si se necesitan imágenes de los juegos en internet se pueden encontrar en por ejemplo: http://www.progettosnaps.net/snaps_en.html.
-
-*Dependencias*: wget, mpv, vlc
-
------
-
 ## sistema
 
 ### magDockerCleanAll
@@ -298,6 +289,14 @@ magLiberarMemoria optimiza el uso de memoria del sistema, liberando caché y buf
 
 -----
 
+### magPriorizarProceso
+
+magPriorizarProceso asigna prioridad de tiempo real (FIFO 99) a los procesos que coinciden con el patrón indicado.
+
+*Dependencias*: pgrep, chrt, sudo
+
+-----
+
 ### magSoftwareSearch
 
 magSoftwareSearch busca software disponible en múltiples gestores de paquetes (apt, pacman, snap, flatpak), facilitando la instalación de programas.
@@ -311,6 +310,16 @@ magSoftwareSearch busca software disponible en múltiples gestores de paquetes (
 magSoftwareUpdate actualiza todos los paquetes del sistema a través de diferentes gestores y limpia las cachés y runtimes sin usar, manteniendo tu Linux al día y libre de basura acumulada.
 
 *Dependencias*: npm, flatpak, snap, apt-get, fwupdmgr
+
+-----
+
+## streaming
+
+### magStreamList2icon
+
+magStreamList2icon genera iconos con las imágenes de los streamings de una lista, creando un directorio que lanza directamente los juegos. Si se necesitan imágenes de los juegos en internet se pueden encontrar en por ejemplo: http://www.progettosnaps.net/snaps_en.html.
+
+*Dependencias*: wget, mpv, vlc
 
 -----
 
@@ -435,3 +444,4 @@ magTime2date transforma timestamps Unix en fechas legibles, facilitando la inter
 magVideo2web convierte vídeos a formatos optimizados para web, reduciendo el tamaño y mejorando la compatibilidad para streaming online.
 
 *Dependencias*: mencoder, ffmpeg
+<!-- FIN: sección generada por tools/descriptions.sh -->

@@ -2,12 +2,10 @@
 
 ## @file m3u2icons.sh
 ##
-## @brief Generación de iconos con las imágenes de los streaminsgs de una lista.
-##
-## Creando un directorio que lance directamente los juegos.
-##
-## Si se necesitam imágenes de los juegos en internet se pueden encontrar en por
-## ejemplo: http://www.progettosnaps.net/snaps_en.html.
+## magStreamList2icon genera iconos con las imágenes de los streamings de una lista,
+## creando un directorio que lanza directamente los juegos. Si se necesitan imágenes
+## de los juegos en internet se pueden encontrar en por ejemplo:
+## http://www.progettosnaps.net/snaps_en.html.
 ##
 ##
 ## Opciones:
