@@ -33,7 +33,7 @@ DEPS_TOOL := $(REPO_DIR)/tools/deps.sh
 ## Scripts mag* instalables (directorio/archivo, sin librerías ni plantillas)
 SCRIPTS := $(shell find "$(REPO_DIR)" -mindepth 2 -maxdepth 2 -type f -executable -name 'mag*' -not -path '*/lib/*' -not -path '*/tests/*' -not -path '*/openspec/*' -not -path '*/templates/*' | sort)
 ## Scripts que se instalan con entrada .desktop (se ejecutan sin terminal)
-DESKTOP_SCRIPTS := magCopyTextCapture magScriptsMenu
+DESKTOP_SCRIPTS := magCopyTextCapture magScriptsMenu magTransformarImagenes
 ## Icono de las entradas .desktop
 ICON := $(REPO_DIR)/texto/templates/edumag/magscripts-icono.png
 
@@ -101,6 +101,7 @@ install-desktop: install-scripts ## Instala las entradas .desktop en $(APPDIR) (
 	@mkdir -p "$(APPDIR)"
 	@$(call instalar_desktop,magCopyTextCapture,Captura una porción de pantalla y copia al portapapeles el texto OCR)
 	@$(call instalar_desktop,magScriptsMenu,Menú lanzador de los scripts de magscripts)
+	@$(call instalar_desktop,magTransformarImagenes,Convierte imágenes a JPG con opciones de tamaño)
 	@update-desktop-database "$(APPDIR)" >/dev/null 2>&1 || true
 
 define instalar_desktop
