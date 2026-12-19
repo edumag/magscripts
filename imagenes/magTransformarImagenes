@@ -34,16 +34,27 @@ done
 modificar_anchura=0
 modificar_altura=0
 
+## Detectamos si podemos usar diálogos gráficos con zenity
+usar_zenity=0
+if command -v zenity >/dev/null 2>&1 && { [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ] ; } ; then
+   usar_zenity=1
+fi
+
 if [ "$1" = "" ] ; then
    # Escoger imágenes
-   imagenes="$(zenity  --title="Selecciona una imagen" --file-selection --multiple )"
-   s=''
-   DIFS="$IFS" ; IFS=$'\|'
-   for f in $imagenes ; do
-      s="$s \"$f\""
-   done
-   IFS="$DIFS"
-   eval "set - $s"
+   if [ "$usar_zenity" = 1 ] ; then
+      imagenes="$(zenity  --title="Selecciona una imagen" --file-selection --multiple )"
+      s=''
+      DIFS="$IFS" ; IFS=$'\|'
+      for f in $imagenes ; do
+         s="$s \"$f\""
+      done
+      IFS="$DIFS"
+      eval "set -- $s"
+   else
+      read -r -e -p "Imágenes a transformar (separadas por espacio): " imagenes
+      eval "set -- $imagenes"
+   fi
 fi
 
 if [ -z "$1" ] ; then
@@ -58,7 +69,7 @@ else
    IFS="$DIFS"
 fi
 
-if [ "$DISPLAY" != "" ] ; then
+if [ "$usar_zenity" = 1 ] ; then
    SALIDA=$(zenity --list --title "Convirtiendo imágenes" --text "Encoje una opción" --column "Opciones" 'No modificar tamaño' 'Modificar por altura' 'Modificar por Anchura')
    echo $SALIDA
    if [ "$SALIDA" == "Modificar por Anchura" ] || [ "$SALIDA" == "Modificar por Anchura|Modificar por Anchura" ] ; then
@@ -96,7 +107,7 @@ for f in $@ ; do
       cmd='convert "$f" "${f2}${sufijo}-convert.jpg"'
    fi
 
-   if [ "$DISPLAY" = "" ] ; then
+   if [ "$usar_zenity" = 0 ] ; then
       eval $cmd
    else
       eval $cmd | zenity --progress --auto-close
