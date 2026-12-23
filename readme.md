@@ -299,9 +299,9 @@ magPriorizarProceso asigna prioridad de tiempo real (FIFO 99) a los procesos que
 
 ### magSoftwareSearch
 
-magSoftwareSearch busca software disponible en múltiples gestores de paquetes (apt, pacman, snap, flatpak), facilitando la instalación de programas.
+magSoftwareSearch busca software disponible en múltiples gestores de paquetes (apt, pacman, snap, flatpak, npm), facilitando la instalación de programas. La salida es un documento markdown con las secciones `## Instalados` y `## No instalados`, cada una con una subsección `### <gestor>` por gestor y con el mismo formato en todos los casos: una lista de `- \`paquete\` — descripción`; también se incluyen los paquetes instalados localmente que la búsqueda del repositorio remoto no devuelve.
 
-*Dependencias*: apt-get, snap, flatpak
+*Dependencias*: apt-get, snap, flatpak, npm
 
 -----
 

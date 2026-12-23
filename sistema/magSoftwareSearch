@@ -1,40 +1,307 @@
 #!/bin/bash
 
 ## magSoftwareSearch busca software disponible en múltiples gestores de
-## paquetes (apt, pacman, snap, flatpak), facilitando la instalación de
+## paquetes (apt, pacman, snap, flatpak, npm), facilitando la instalación de
 ## programas.
 ##
-## Dependencias: apt-get, snap, flatpak
+## La salida es un documento markdown encabezado por "# Resultados", con las
+## coincidencias ya instaladas en "## Instalados" y el resto en
+## "## No instalados"; en ambos casos con una subsección "### <gestor>" por
+## cada gestor, y con el mismo formato para todos: una lista de
+## "- `paquete` — descripción". También aparecen los paquetes instalados
+## localmente que la búsqueda del repositorio remoto no devuelve.
+##
+## Dependencias: apt-get, snap, flatpak, npm
 
 help() { doxygen2help "$0"; }
 [[ "$1" == "-h" || "$1" == "--help" ]] && { help ; exit ; }
 
-which apt-get > /dev/null 2>&1
-if [[ $? -eq 0 ]] ; then
-  echo "apt-get | sudo apt-get install <package>"
-  echo "-------"
-  apt-cache search $@
+# Directorio de trabajo temporal para las salidas de búsqueda y las listas de
+# paquetes instalados de cada gestor.
+tmpdir=$(mktemp -d) || { echo "magSoftwareSearch: no se pudo crear el directorio temporal" >&2 ; exit 1 ; }
+trap 'rm -rf "$tmpdir"' EXIT
+
+# --- Listas de paquetes instalados ------------------------------------------
+# Cada función imprime un nombre de paquete por línea.
+
+listar_apt() {
+    dpkg-query -W -f='${db:Status-Abbrev}\t${binary:Package}\n' 2> /dev/null |
+        awk -F'\t' '$1 ~ /^ii/ { print $2 }'
+}
+
+listar_pacman() {
+    pacman -Qq 2> /dev/null
+}
+
+listar_snap() {
+    snap list 2> /dev/null | awk 'NR > 1 { print $1 }'
+}
+
+listar_flatpak() {
+    flatpak list --app --columns=application 2> /dev/null
+}
+
+listar_npm() {
+    npm ls -g --depth=0 --parseable 2> /dev/null | tail -n +2 | sed 's|.*/node_modules/||'
+}
+
+# --- Filtrado por los términos buscados --------------------------------------
+
+# Devuelve 0 si el nombre contiene todos los términos indicados, sin
+# distinguir mayúsculas y minúsculas.
+contiene_terminos() {
+    local nombre="${1,,}"
+    shift
+    local termino
+    for termino in "$@" ; do
+        [[ "$nombre" == *"${termino,,}"* ]] || return 1
+    done
+    return 0
+}
+
+# Imprime los nombres recibidos por stdin que coinciden con todos los términos
+# buscados.
+filtrar_terminos() {
+    local nombre
+    while IFS= read -r nombre ; do
+        [[ -n "$nombre" ]] || continue
+        if contiene_terminos "$nombre" "$@" ; then
+            printf '%s\n' "$nombre"
+        fi
+    done
+}
+
+# --- Extracción uniforme de los resultados -----------------------------------
+# Un único programa awk traduce la salida de cada gestor a un formato común:
+# una línea por paquete con "nombre<TAB>descripción". Con modo "instalados"
+# imprime solo los nombres de los resultados ya instalados; con modo "resto"
+# imprime los paquetes no instalados con su descripción.
+
+cat > "$tmpdir/procesar.awk" <<'AWK'
+function limpiar(texto) {
+    sub(/^[ \t]+/, "", texto)
+    sub(/[ \t]+$/, "", texto)
+    return texto
+}
+
+function emitir(nombre, desc) {
+    if (modo == "instalados") {
+        if (nombre in instalado) print nombre
+    } else if (!(nombre in excluido)) {
+        print nombre "\t" desc
+    }
+}
+
+BEGIN {
+    if (gestor == "flatpak") FS = "\t"
+    if (gestor == "pacman" || gestor == "npm") RS = ""
+
+    while ((getline nombre < inst) > 0) instalado[nombre] = 1
+    close(inst)
+
+    if (modo == "resto") {
+        while ((getline nombre < excl) > 0) excluido[nombre] = 1
+        close(excl)
+    }
+}
+
+gestor == "apt" {
+    # "paquete - descripción"
+    i = index($0, " - ")
+    if (i > 0) {
+        emitir(substr($0, 1, i - 1), limpiar(substr($0, i + 3)))
+    } else if ($0 !~ /^[ \t]*$/) {
+        emitir(limpiar($0), "")
+    }
+    next
+}
+
+gestor == "pacman" {
+    # "repo/paquete versión" y en las líneas siguientes la descripción
+    lineas = split($0, partes_linea, "\n")
+    split(partes_linea[1], campos, " ")
+    split(campos[1], partes, "/")
+    nombre = ("2" in partes) ? partes[2] : partes[1]
+
+    desc = ""
+    for (i = 2; i <= lineas; i++) {
+        if (partes_linea[i] ~ /^[ \t]*$/) continue
+        desc = (desc == "") ? limpiar(partes_linea[i]) : desc " " limpiar(partes_linea[i])
+    }
+    emitir(nombre, desc)
+    next
+}
+
+gestor == "snap" {
+    # Tabla: nombre, versión, editor, notas y resumen
+    if (NR == 1) next
+    if (NF < 5) next
+
+    # Cabecera de la tabla, que puede no ser la primera línea si snap antepone
+    # un aviso y que aparece traducida
+    if (tolower($1) == "nombre" || tolower($1) == "name") next
+
+    desc = $0
+    sub(/^[ \t]*[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]+[^ \t]+[ \t]+/, "", desc)
+    emitir($1, limpiar(desc))
+    next
+}
+
+gestor == "flatpak" {
+    # TSV: nombre, descripción, id, versión, rama y remoto
+    if (NF < 3) next
+    emitir($3, limpiar($2))
+    next
+}
+
+gestor == "npm" {
+    # Bloques separados por línea en blanco: nombre y descripción
+    lineas = split($0, partes_linea, "\n")
+
+    # Aviso de npm cuando no hay resultados, no es un paquete
+    if (partes_linea[1] ~ /^No matches found/) next
+
+    nombre = limpiar(partes_linea[1])
+    desc = (lineas >= 2) ? limpiar(partes_linea[2]) : ""
+    emitir(nombre, desc)
+    next
+}
+AWK
+
+# Uso: procesar_resultados <gestor> <instalados|resto>
+procesar_resultados() {
+    awk -v gestor="$1" \
+        -v modo="$2" \
+        -v inst="$tmpdir/$1.inst" \
+        -v excl="$tmpdir/$1.encontrados" \
+        -f "$tmpdir/procesar.awk" \
+        "$tmpdir/$1.out"
+}
+
+# Imprime el comando de instalación del gestor indicado.
+comando_instalacion() {
+    case "$1" in
+        apt) echo "sudo apt-get install <paquete>" ;;
+        pacman) echo "sudo pacman -S <paquete>" ;;
+        snap) echo "sudo snap install <paquete>" ;;
+        flatpak) echo "sudo flatpak install <paquete>" ;;
+        npm) echo "npm install -g <paquete>" ;;
+        *) echo "" ;;
+    esac
+}
+
+# Imprime una lista markdown con los paquetes recibidos por stdin en formato
+# "nombre<TAB>descripción".
+imprimir_lista() {
+    local nombre desc
+    while IFS=$'\t' read -r nombre desc ; do
+        [[ -n "$nombre" ]] || continue
+        if [[ -n "$desc" ]] ; then
+            echo "- \`$nombre\` — $desc"
+        else
+            echo "- \`$nombre\`"
+        fi
+    done
+}
+
+# --- Ejecución de las búsquedas ----------------------------------------------
+# Primero se recogen todos los resultados para poder clasificarlos antes de
+# imprimir nada.
+
+gestores=()
+
+# Los avisos de "sin resultados" de los gestores van por stderr o stdout y
+# romperían el markdown, así que se descartan: solo importa lo que cada uno
+# devuelva en su listado de resultados.
+
+if command -v apt-get > /dev/null 2>&1 ; then
+    gestores+=(apt)
+    apt-cache search "$@" > "$tmpdir/apt.out" 2> /dev/null
+    listar_apt > "$tmpdir/apt.inst"
 fi
 
-which pacman > /dev/null 2>&1
-if [[ $? -eq 0 ]] ; then
-  echo "pacman | sudo pacman -S <package>"
-  echo "------"
-  pacman -Ss $@
+if command -v pacman > /dev/null 2>&1 ; then
+    gestores+=(pacman)
+    pacman -Ss "$@" > "$tmpdir/pacman.out" 2> /dev/null
+    listar_pacman > "$tmpdir/pacman.inst"
 fi
 
-which snap > /dev/null 2>&1
-if [[ $? -eq 0 ]] ; then
-  echo
-  echo "snap | sudo snap install <package>"
-  echo "----"
-  snap search $@
+if command -v snap > /dev/null 2>&1 ; then
+    gestores+=(snap)
+    snap search "$@" > "$tmpdir/snap.out" 2> /dev/null
+    listar_snap > "$tmpdir/snap.inst"
 fi
 
-which flatpak > /dev/null 2>&1
-if [[ $? -eq 0 ]] ; then
-  echo
-  echo "flatpak | sudo flatpak install <package>"
-  echo "-------"
-  flatpak search $@
+if command -v flatpak > /dev/null 2>&1 ; then
+    gestores+=(flatpak)
+    flatpak search "$@" > "$tmpdir/flatpak.out" 2> /dev/null
+    listar_flatpak > "$tmpdir/flatpak.inst"
 fi
+
+if command -v npm > /dev/null 2>&1 ; then
+    gestores+=(npm)
+    npm search "$@" > "$tmpdir/npm.out" 2> /dev/null
+    listar_npm > "$tmpdir/npm.inst"
+fi
+
+# --- Coincidencias ya instaladas ---------------------------------------------
+
+hay_instalados=0
+
+for gestor in "${gestores[@]}" ; do
+    : > "$tmpdir/$gestor.encontrados"
+
+    if (( $# > 0 )) ; then
+        {
+            filtrar_terminos "$@" < "$tmpdir/$gestor.inst"
+            procesar_resultados "$gestor" instalados
+        } | sort -u > "$tmpdir/$gestor.encontrados"
+
+        if [[ -s "$tmpdir/$gestor.encontrados" ]] ; then
+            hay_instalados=1
+        fi
+    fi
+done
+
+# --- Salida en markdown -------------------------------------------------------
+
+if (( $# > 0 )) ; then
+    echo "# Resultados: $*"
+else
+    echo "# Resultados"
+fi
+echo
+
+if (( $# > 0 )) ; then
+    echo "## Instalados"
+    echo
+
+    if (( hay_instalados )) ; then
+        for gestor in "${gestores[@]}" ; do
+            [[ -s "$tmpdir/$gestor.encontrados" ]] || continue
+
+            echo "### $gestor"
+            echo
+            imprimir_lista < "$tmpdir/$gestor.encontrados"
+            echo
+        done
+    else
+        echo "_Ninguno de los resultados está instalado._"
+        echo
+    fi
+fi
+
+echo "## No instalados"
+echo
+
+for gestor in "${gestores[@]}" ; do
+    resultados=$(procesar_resultados "$gestor" resto)
+    [[ -n "${resultados//[[:space:]]/}" ]] || continue
+
+    echo "### $gestor ($(comando_instalacion "$gestor"))"
+    echo
+    imprimir_lista <<< "$resultados"
+    echo
+done
+
+exit 0
